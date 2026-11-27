@@ -1,7 +1,7 @@
 // src/config/api.ts
 
 // L'URL de base s'adapte automatiquement si tu définis une variable d'environnement (ex: en production)
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://api.safetagpsy.fr";
+export const API_BASE_URL = process.env.API_GATEWAY_URL || "https://api.safetagpsy.fr";
 
 // Centralisation de toutes les routes de l'API
 export const API_ENDPOINTS = {
