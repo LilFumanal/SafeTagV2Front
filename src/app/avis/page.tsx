@@ -12,9 +12,6 @@ export default function LeaveReviewPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Le userId viendra de votre contexte d'authentification (à relier plus tard)
-  const mockUserId = "d3b07384-d113-49cd-a5d6-83a061488c03";
-
   useEffect(() => {
     if (!rppsId) {
       setError("Aucun identifiant de praticien fourni.");
@@ -94,7 +91,6 @@ export default function LeaveReviewPage() {
 
           <ReviewForm
             rppsId={rppsId ?? ""}
-            userId={mockUserId}
             availableAddresses={availableAddresses}
           />
         </div>

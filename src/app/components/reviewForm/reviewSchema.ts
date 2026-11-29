@@ -11,7 +11,6 @@ export const PATHOLOGIES = [
 
 export const reviewSchema = z.object({
   rppsId: z.string().min(1, "L'identifiant RPPS est requis"),
-  userId: z.string().uuid("ID utilisateur invalide"),
   comment: z.string().min(10, "Le commentaire doit faire au moins 10 caractères"),
   isTeleconsultation: z.boolean().default(false),
   addressIds: z.array(z.string().uuid()).default([]),

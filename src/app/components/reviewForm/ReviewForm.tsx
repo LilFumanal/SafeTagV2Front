@@ -17,13 +17,11 @@ import TagsSection from "./TagsSection";
 
 interface ReviewFormProps {
   rppsId: string;
-  userId: string;
   availableAddresses: Array<{ id: string; label: string }>;
 }
 
 export default function ReviewForm({
   rppsId,
-  userId,
   availableAddresses,
 }: ReviewFormProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -39,7 +37,6 @@ export default function ReviewForm({
     resolver: zodResolver(reviewSchema),
     defaultValues: {
       rppsId,
-      userId,
       isTeleconsultation: false,
       addressIds: [],
       addressAccessibilities: [],
@@ -102,12 +99,29 @@ export default function ReviewForm({
       });
 
       if (!response.ok) {
-        throw new Error("Une erreur est survenue lors de l'envoi de l'avis.");
+        const responseBody: unknown = await response.json().catch(() => null);
+        const errorMessage =
+          typeof responseBody === "object" &&
+          responseBody !== null &&
+          "error" in responseBody &&
+          typeof responseBody.error === "string"
+            ? responseBody.error
+            : typeof responseBody === "object" &&
+                responseBody !== null &&
+                "message" in responseBody &&
+                typeof responseBody.message === "string"
+              ? responseBody.message
+              : `L'envoi de l'avis a échoué (${response.status}).`;
+        throw new Error(errorMessage);
       }
 
       setSuccess(true);
-    } catch (err: any) {
-      setSubmitError(err.message || "Erreur serveur");
+    } catch (err: unknown) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Une erreur inattendue est survenue lors de l'envoi de l'avis.",
+      );
     }
   };
 
