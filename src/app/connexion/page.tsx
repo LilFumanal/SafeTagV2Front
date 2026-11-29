@@ -24,14 +24,32 @@ export default function ConnexionPage() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.message || "Identifiants incorrects");
-        setLoading(false);
+        setError(data.message || data.error || "Identifiants incorrects");
         return;
       }
 
-      router.push("/");
+      const sessionResponse = await fetch("/api/auth/me", { cache: "no-store" });
+      const session = await sessionResponse.json().catch(() => ({}));
+      if (!sessionResponse.ok || session.authenticated !== true) {
+        const sessionErrors: Record<string, string> = {
+          missing_cookie: "La session n’a pas été enregistrée par le navigateur.",
+          invalid_or_expired_token: "Le jeton de connexion est invalide ou expiré.",
+          jwt_rejected: "La passerelle a refusé le jeton de connexion.",
+          user_not_found: "Le compte associé au jeton est introuvable.",
+        };
+        setError(
+          sessionErrors[session.reason] ||
+            session.error ||
+            "La connexion n’a pas pu être confirmée. Réessayez."
+        );
+        return;
+      }
+
+      router.replace("/");
+      router.refresh();
     } catch {
       setError("Erreur de connexion au serveur");
+    } finally {
       setLoading(false);
     }
   };

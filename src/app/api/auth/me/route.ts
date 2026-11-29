@@ -3,8 +3,11 @@ import { getJwtMaxAge, readJwtClaims } from "../jwt";
 
 const API_BASE_URL = process.env.API_GATEWAY_URL || "https://api.safetagpsy.fr";
 
-function unauthenticatedResponse() {
-  const response = NextResponse.json({ authenticated: false }, { status: 200 });
+function unauthenticatedResponse(reason: string) {
+  const response = NextResponse.json(
+    { authenticated: false, reason },
+    { status: 200 }
+  );
   response.cookies.set("token", "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -19,12 +22,15 @@ export async function GET(req: NextRequest) {
   const token = req.cookies.get("token")?.value;
 
   if (!token) {
-    return NextResponse.json({ authenticated: false }, { status: 200 });
+    return NextResponse.json(
+      { authenticated: false, reason: "missing_cookie" },
+      { status: 200 }
+    );
   }
 
   const claims = readJwtClaims(token);
   if (!claims || getJwtMaxAge(claims.exp) === null) {
-    return unauthenticatedResponse();
+    return unauthenticatedResponse("invalid_or_expired_token");
   }
 
   try {
@@ -41,7 +47,9 @@ export async function GET(req: NextRequest) {
       response.status === 403 ||
       response.status === 404
     ) {
-      return unauthenticatedResponse();
+      return unauthenticatedResponse(
+        response.status === 404 ? "user_not_found" : "jwt_rejected"
+      );
     }
 
     if (!response.ok) {

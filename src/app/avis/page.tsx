@@ -12,9 +12,6 @@ export default function LeaveReviewPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Le userId viendra de votre contexte d'authentification (à relier plus tard)
-  const mockUserId = "d3b07384-d113-49cd-a5d6-83a061488c03";
-
   useEffect(() => {
     if (!rppsId) {
       setError("Aucun identifiant de praticien fourni.");
@@ -24,17 +21,26 @@ export default function LeaveReviewPage() {
 
     const fetchPractitioner = async () => {
       try {
-        // Remplacez le port par celui de votre Gateway ou RPPS Service
         const response = await fetch(
-          `https://api.safetagpsy.fr/api/v1/rpps/${rppsId}`,
+          `/api/practitioners/${encodeURIComponent(rppsId)}`,
+          { cache: "no-store" },
         );
-        if (!response.ok) throw new Error("Praticien introuvable");
+        if (!response.ok) {
+          throw new Error(
+            response.status === 404
+              ? "Praticien introuvable"
+              : "Impossible de charger le praticien.",
+          );
+        }
 
         const data = await response.json();
-        console.log("Données brutes reçues :", JSON.stringify(data, null, 2));
         setPractitioner(data);
-      } catch (err: any) {
-        setError(err.message);
+      } catch (err: unknown) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Impossible de charger le praticien.",
+        );
       } finally {
         setIsLoading(false);
       }
@@ -91,7 +97,6 @@ export default function LeaveReviewPage() {
 
           <ReviewForm
             rppsId={rppsId ?? ""}
-            userId={mockUserId}
             availableAddresses={availableAddresses}
           />
         </div>

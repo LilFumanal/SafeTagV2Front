@@ -17,13 +17,11 @@ import TagsSection from "./TagsSection";
 
 interface ReviewFormProps {
   rppsId: string;
-  userId: string;
   availableAddresses: Array<{ id: string; label: string }>;
 }
 
 export default function ReviewForm({
   rppsId,
-  userId,
   availableAddresses,
 }: ReviewFormProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -35,11 +33,10 @@ export default function ReviewForm({
     watch,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<ReviewFormInput, any, ReviewFormOutput>({
+  } = useForm<ReviewFormInput, unknown, ReviewFormOutput>({
     resolver: zodResolver(reviewSchema),
     defaultValues: {
       rppsId,
-      userId,
       isTeleconsultation: false,
       addressIds: [],
       addressAccessibilities: [],
@@ -98,16 +95,41 @@ export default function ReviewForm({
       const response = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          rppsId: data.rppsId,
+          addressIds: data.addressIds,
+          comment: data.comment,
+          isTeleconsultation: data.isTeleconsultation,
+          pathologies: data.pathologies,
+          tags: data.tags,
+        }),
       });
 
       if (!response.ok) {
-        throw new Error("Une erreur est survenue lors de l'envoi de l'avis.");
+        const errorBody: unknown = await response.json().catch(() => null);
+        const errorMessage =
+          typeof errorBody === "object" &&
+          errorBody !== null &&
+          "message" in errorBody &&
+          typeof errorBody.message === "string"
+            ? errorBody.message
+            : null;
+
+        throw new Error(
+          response.status === 401
+            ? "Connectez-vous pour publier un avis."
+            : errorMessage ||
+                "La publication de l'avis a échoué. Vérifiez les informations saisies.",
+        );
       }
 
       setSuccess(true);
-    } catch (err: any) {
-      setSubmitError(err.message || "Erreur serveur");
+    } catch (err: unknown) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Une erreur est survenue lors de la publication.",
+      );
     }
   };
 
@@ -118,7 +140,7 @@ export default function ReviewForm({
           Merci pour votre retour !
         </h3>
         <p className="text-[#5E627D] font-medium">
-          L'avis a été enregistré avec succès et sera modéré d'ici peu.
+          L&apos;avis a été enregistré avec succès et sera modéré d&apos;ici peu.
         </p>
       </div>
     );

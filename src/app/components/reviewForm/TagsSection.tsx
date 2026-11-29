@@ -1,19 +1,10 @@
 import { UseFormWatch, UseFormSetValue, FieldErrors } from "react-hook-form";
 import { ReviewFormInput } from "./reviewSchema";
-
-const AVAILABLE_TAGS = [
-  "Genre",
-  "Poids",
-  "Âge",
-  "Couleur de peau",
-  "Orientation sexuelle",
-  "Ethnicité",
-  "Apparence",
-  "Handicap",
-  "Transidentité",
-  "Précarité",
-  "Religion",
-];
+import {
+  TAG_CATEGORY_KEYS,
+  TAG_CATEGORY_LABELS,
+  TagCategory,
+} from "./reviewSchema";
 
 interface TagsSectionProps {
   watch: UseFormWatch<ReviewFormInput>;
@@ -29,27 +20,27 @@ export default function TagsSection({
   // On récupère les tags actuellement sélectionnés (tableau vide par défaut)
   const currentTags = watch("tags") || [];
 
-  // Ajoute ou retire un tag de la sélection
-  const handleToggleTag = (tagName: string) => {
-    const isSelected = currentTags.some((t) => t.name === tagName);
+  const handleToggleTag = (category: TagCategory) => {
+    const isSelected = currentTags.some((tag) => tag.category === category);
     if (isSelected) {
       setValue(
         "tags",
-        currentTags.filter((t) => t.name !== tagName),
+        currentTags.filter((tag) => tag.category !== category),
         { shouldValidate: true },
       );
     } else {
-      // Par défaut, si on sélectionne un tag, on lui met la valeur 0 ("Je ne sais pas")
-      setValue("tags", [...currentTags, { name: tagName, value: 0 }], {
+      setValue("tags", [...currentTags, { category, vote: "NEUTRAL" }], {
         shouldValidate: true,
       });
     }
   };
 
-  // Met à jour la valeur (+1, -1, ou 0) d'un tag spécifique
-  const handleValueChange = (tagName: string, value: number) => {
+  const handleVoteChange = (
+    category: TagCategory,
+    vote: "POSITIVE" | "NEGATIVE" | "NEUTRAL",
+  ) => {
     const updatedTags = currentTags.map((t) =>
-      t.name === tagName ? { ...t, value } : t,
+      t.category === category ? { ...t, vote } : t,
     );
     setValue("tags", updatedTags, { shouldValidate: true });
   };
@@ -65,20 +56,23 @@ export default function TagsSection({
           </h2>
 
           <div className="flex flex-wrap gap-3">
-            {AVAILABLE_TAGS.map((tag) => {
-              const isSelected = currentTags.some((t) => t.name === tag);
+            {TAG_CATEGORY_KEYS.map((category) => {
+              const label = TAG_CATEGORY_LABELS[category];
+              const isSelected = currentTags.some(
+                (tag) => tag.category === category,
+              );
               return (
                 <button
-                  key={tag}
+                  key={category}
                   type="button"
-                  onClick={() => handleToggleTag(tag)}
+                  onClick={() => handleToggleTag(category)}
                   className={`px-4 py-2 rounded-full text-[#2d2a4a] font-medium transition-all ${
                     isSelected
                       ? "bg-gradient-to-r from-[#ffd1df] to-[#c7c7df] shadow-sm border border-[#2d2a4a]/10"
                       : "bg-[#d5d5e5] hover:bg-[#cbcbdc]"
                   }`}
                 >
-                  {tag} {isSelected && "✓"}
+                  {label} {isSelected && "✓"}
                 </button>
               );
             })}
@@ -101,24 +95,27 @@ export default function TagsSection({
             <div className="bg-[#d5d5e5] rounded-xl overflow-hidden border border-[#2d2a4a]/20">
               {currentTags.map((tag, index) => {
                 const isLast = index === currentTags.length - 1;
+                const label = TAG_CATEGORY_LABELS[tag.category];
                 return (
                   <div
-                    key={tag.name}
+                    key={tag.category}
                     className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 ${
                       !isLast ? "border-b border-[#2d2a4a]/20" : ""
                     }`}
                   >
                     <span className="font-semibold text-[#2d2a4a] mb-3 sm:mb-0 w-1/3">
-                      {tag.name}
+                      {label}
                     </span>
 
                     <div className="flex justify-between sm:justify-end gap-4 sm:gap-6 flex-1">
                       <label className="inline-flex items-center space-x-2 cursor-pointer">
                         <input
                           type="radio"
-                          name={`safe-${tag.name}`}
-                          checked={tag.value === 1}
-                          onChange={() => handleValueChange(tag.name, 1)}
+                          name={`safe-${tag.category}`}
+                          checked={tag.vote === "POSITIVE"}
+                          onChange={() =>
+                            handleVoteChange(tag.category, "POSITIVE")
+                          }
                           className="w-4 h-4 text-[#2d2a4a] border-[#2d2a4a] focus:ring-[#2d2a4a]"
                         />
                         <span className="text-sm text-[#2d2a4a]">Oui</span>
@@ -126,9 +123,11 @@ export default function TagsSection({
                       <label className="inline-flex items-center space-x-2 cursor-pointer">
                         <input
                           type="radio"
-                          name={`safe-${tag.name}`}
-                          checked={tag.value === -1}
-                          onChange={() => handleValueChange(tag.name, -1)}
+                          name={`safe-${tag.category}`}
+                          checked={tag.vote === "NEGATIVE"}
+                          onChange={() =>
+                            handleVoteChange(tag.category, "NEGATIVE")
+                          }
                           className="w-4 h-4 text-[#2d2a4a] border-[#2d2a4a] focus:ring-[#2d2a4a]"
                         />
                         <span className="text-sm text-[#2d2a4a]">Non</span>
@@ -136,9 +135,11 @@ export default function TagsSection({
                       <label className="inline-flex items-center space-x-2 cursor-pointer">
                         <input
                           type="radio"
-                          name={`safe-${tag.name}`}
-                          checked={tag.value === 0}
-                          onChange={() => handleValueChange(tag.name, 0)}
+                          name={`safe-${tag.category}`}
+                          checked={tag.vote === "NEUTRAL"}
+                          onChange={() =>
+                            handleVoteChange(tag.category, "NEUTRAL")
+                          }
                           className="w-4 h-4 text-[#2d2a4a] border-[#2d2a4a] focus:ring-[#2d2a4a]"
                         />
                         <span className="text-sm text-[#2d2a4a]">

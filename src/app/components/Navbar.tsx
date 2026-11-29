@@ -9,13 +9,18 @@ export default function Navbar() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
   useEffect(() => {
-    fetch("/api/auth/me")
-      .then((res) => res.json())
-      .then((data) => setIsAuthenticated(data.authenticated))
-      .catch(() => setIsAuthenticated(false));
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const authenticated = data?.authenticated;
+        setIsAuthenticated(
+          typeof authenticated === "boolean" ? authenticated : null
+        );
+      })
+      .catch(() => setIsAuthenticated(null));
   }, [pathname]);
 
   const navItems = [
@@ -26,7 +31,9 @@ export default function Navbar() {
   ];
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+    if (!response.ok) return;
+
     setIsAuthenticated(false);
     setIsAccountOpen(false);
     setIsOpen(false);
@@ -113,7 +120,7 @@ export default function Navbar() {
 
           {isAccountOpen && (
             <div className="flex flex-col w-full md:absolute md:right-0 md:w-48 bg-brand-pink md:shadow-md z-50">
-              {isAuthenticated ? (
+              {isAuthenticated === true ? (
                 <>
                   <Link
                     href="/compte/avis"
@@ -132,18 +139,30 @@ export default function Navbar() {
                     Déconnexion
                   </button>
                 </>
-              ) : (
-                <Link
-                  href="/connexion"
-                  onClick={() => {
-                    setIsAccountOpen(false);
-                    setIsOpen(false);
-                  }}
-                  className="px-6 py-3 text-sm text-center text-brand-dark hover:bg-white/20"
-                >
-                  Connexion
-                </Link>
-              )}
+              ) : isAuthenticated === false ? (
+                <>
+                  <Link
+                    href="/connexion"
+                    onClick={() => {
+                      setIsAccountOpen(false);
+                      setIsOpen(false);
+                    }}
+                    className="px-6 py-3 text-sm text-center text-brand-dark hover:bg-white/20 border-b border-white/10"
+                  >
+                    Connexion
+                  </Link>
+                  <Link
+                    href="/inscription"
+                    onClick={() => {
+                      setIsAccountOpen(false);
+                      setIsOpen(false);
+                    }}
+                    className="px-6 py-3 text-sm text-center text-brand-dark hover:bg-white/20"
+                  >
+                    S’inscrire
+                  </Link>
+                </>
+              ) : null}
             </div>
           )}
         </div>
