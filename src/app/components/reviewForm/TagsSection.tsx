@@ -46,16 +46,16 @@ export default function TagsSection({
   };
 
   return (
-    <div className="mt-8">
-      <div className="flex flex-col lg:flex-row gap-10">
+    <div>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {/* Colonne de gauche : Sélection des tags */}
         <div className="flex-1">
-          <h2 className="text-xl font-medium text-[#2d2a4a] mb-6 opacity-90">
+          <h2 className="mb-4 text-base font-bold leading-6 text-[#4A4E69] sm:text-lg">
             Au regard des sujets de discrimination auxquels vous êtes
             régulièrement confronté•e ...
           </h2>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             {TAG_CATEGORY_KEYS.map((category) => {
               const label = TAG_CATEGORY_LABELS[category];
               const isSelected = currentTags.some(
@@ -66,20 +66,23 @@ export default function TagsSection({
                   key={category}
                   type="button"
                   onClick={() => handleToggleTag(category)}
-                  className={`px-4 py-2 rounded-full text-[#2d2a4a] font-medium transition-all ${
+                  className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#887E9F] ${
                     isSelected
-                      ? "bg-gradient-to-r from-[#ffd1df] to-[#c7c7df] shadow-sm border border-[#2d2a4a]/10"
-                      : "bg-[#d5d5e5] hover:bg-[#cbcbdc]"
+                      ? "border-[#B9B2CC] bg-gradient-to-r from-[#F2BDD6]/70 to-[#D0B7D7]/70 text-[#4A4E69] shadow-sm"
+                      : "border-[#E4E0EF] bg-[#FCFBFE] text-[#5E627D] hover:border-[#B9B2CC] hover:bg-[#F8F6FC]"
                   }`}
                 >
-                  {label} {isSelected && "✓"}
+                  <span className="inline-flex items-center gap-1.5">
+                    {label}
+                    {isSelected && <span aria-hidden="true">✓</span>}
+                  </span>
                 </button>
               );
             })}
           </div>
 
           {errors.tags && (
-            <p className="text-sm font-medium text-red-500 mt-4">
+            <p role="alert" className="mt-3 text-sm font-medium text-red-600">
               {errors.tags.message}
             </p>
           )}
@@ -87,28 +90,28 @@ export default function TagsSection({
 
         {/* Colonne de droite : Évaluation (visible uniquement si au moins 1 tag sélectionné) */}
         {currentTags.length > 0 && (
-          <div className="flex-1">
-            <h2 className="text-xl font-medium text-[#2d2a4a] mb-6 opacity-90">
+          <div className="min-w-0">
+            <h2 className="mb-4 text-base font-bold leading-6 text-[#4A4E69] sm:text-lg">
               ... vous êtes-vous sentis Safe ?
             </h2>
 
-            <div className="bg-[#d5d5e5] rounded-xl overflow-hidden border border-[#2d2a4a]/20">
+            <div className="overflow-hidden rounded-2xl border border-[#E4E0EF] bg-[#F8F6FC]">
               {currentTags.map((tag, index) => {
                 const isLast = index === currentTags.length - 1;
                 const label = TAG_CATEGORY_LABELS[tag.category];
                 return (
                   <div
                     key={tag.category}
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 ${
-                      !isLast ? "border-b border-[#2d2a4a]/20" : ""
+                    className={`grid min-w-0 grid-cols-1 gap-3 p-3 sm:p-4 2xl:grid-cols-[minmax(8rem,0.85fr)_minmax(0,1.15fr)] 2xl:items-center ${
+                      !isLast ? "border-b border-[#E4E0EF]" : ""
                     }`}
                   >
-                    <span className="font-semibold text-[#2d2a4a] mb-3 sm:mb-0 w-1/3">
+                    <span className="min-w-0 text-sm font-semibold leading-5 text-[#4A4E69] 2xl:min-w-32">
                       {label}
                     </span>
 
-                    <div className="flex justify-between sm:justify-end gap-4 sm:gap-6 flex-1">
-                      <label className="inline-flex items-center space-x-2 cursor-pointer">
+                    <div className="grid min-w-0 grid-cols-3 gap-1">
+                      <label className="flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 text-center text-xs text-[#4A4E69] transition hover:bg-white focus-within:ring-2 focus-within:ring-[#887E9F]/40 2xl:flex-row 2xl:gap-2 2xl:px-2 2xl:text-sm">
                         <input
                           type="radio"
                           name={`safe-${tag.category}`}
@@ -116,11 +119,11 @@ export default function TagsSection({
                           onChange={() =>
                             handleVoteChange(tag.category, "POSITIVE")
                           }
-                          className="w-4 h-4 text-[#2d2a4a] border-[#2d2a4a] focus:ring-[#2d2a4a]"
+                          className="h-4 w-4 shrink-0 accent-[#4A4E69]"
                         />
-                        <span className="text-sm text-[#2d2a4a]">Oui</span>
+                        <span>Oui</span>
                       </label>
-                      <label className="inline-flex items-center space-x-2 cursor-pointer">
+                      <label className="flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 text-center text-xs text-[#4A4E69] transition hover:bg-white focus-within:ring-2 focus-within:ring-[#887E9F]/40 2xl:flex-row 2xl:gap-2 2xl:px-2 2xl:text-sm">
                         <input
                           type="radio"
                           name={`safe-${tag.category}`}
@@ -128,11 +131,11 @@ export default function TagsSection({
                           onChange={() =>
                             handleVoteChange(tag.category, "NEGATIVE")
                           }
-                          className="w-4 h-4 text-[#2d2a4a] border-[#2d2a4a] focus:ring-[#2d2a4a]"
+                          className="h-4 w-4 shrink-0 accent-[#4A4E69]"
                         />
-                        <span className="text-sm text-[#2d2a4a]">Non</span>
+                        <span>Non</span>
                       </label>
-                      <label className="inline-flex items-center space-x-2 cursor-pointer">
+                      <label className="flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1 text-center text-xs text-[#4A4E69] transition hover:bg-white focus-within:ring-2 focus-within:ring-[#887E9F]/40 2xl:flex-row 2xl:gap-2 2xl:px-2 2xl:text-sm">
                         <input
                           type="radio"
                           name={`safe-${tag.category}`}
@@ -140,11 +143,9 @@ export default function TagsSection({
                           onChange={() =>
                             handleVoteChange(tag.category, "NEUTRAL")
                           }
-                          className="w-4 h-4 text-[#2d2a4a] border-[#2d2a4a] focus:ring-[#2d2a4a]"
+                          className="h-4 w-4 shrink-0 accent-[#4A4E69]"
                         />
-                        <span className="text-sm text-[#2d2a4a]">
-                          Je ne sais pas
-                        </span>
+                        <span>Je ne sais pas</span>
                       </label>
                     </div>
                   </div>

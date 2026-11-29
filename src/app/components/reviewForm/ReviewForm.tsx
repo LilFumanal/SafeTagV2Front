@@ -49,6 +49,7 @@ export default function ReviewForm({
   });
 
   const watchAddressIds = watch("addressIds") || [];
+  const watchTeleconsultation = Boolean(watch("isTeleconsultation"));
 
   const handleAddressToggle = (addressId: string) => {
     const currentAddresses = [...watchAddressIds];
@@ -135,11 +136,14 @@ export default function ReviewForm({
 
   if (success) {
     return (
-      <div className="p-8 text-center bg-brand-pale-violet text-[#4A4E69] rounded-2xl border border-[#D1D1E9]">
-        <h3 className="font-black text-2xl uppercase tracking-tight mb-2">
+      <div className="rounded-2xl border border-[#D1D1E9] bg-white px-5 py-8 text-center text-[#4A4E69] shadow-sm sm:px-8">
+        <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#E4E0EF] text-xl font-bold text-[#4A4E69]">
+          ✓
+        </span>
+        <h3 className="mb-2 text-xl font-black uppercase tracking-tight sm:text-2xl">
           Merci pour votre retour !
         </h3>
-        <p className="text-[#5E627D] font-medium">
+        <p className="font-medium leading-6 text-[#5E627D]">
           L&apos;avis a été enregistré avec succès et sera modéré d&apos;ici peu.
         </p>
       </div>
@@ -147,53 +151,93 @@ export default function ReviewForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-      <ConsultationModeSection
-        register={register}
-        errors={errors}
-        availableAddresses={availableAddresses}
-        watchAddressIds={watchAddressIds}
-        handleAddressToggle={handleAddressToggle}
-        handleAccessibilityChange={handleAccessibilityChange}
-      />
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-5">
+      <section className="rounded-2xl border border-[#E4E0EF] bg-white p-4 shadow-sm sm:p-6">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#F0ECFE] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#4A4E69]">
+          <span>01</span>
+          <span>Consultation</span>
+        </div>
+        <ConsultationModeSection
+          register={register}
+          errors={errors}
+          availableAddresses={availableAddresses}
+          watchAddressIds={watchAddressIds}
+          watchTeleconsultation={watchTeleconsultation}
+          handleAddressToggle={handleAddressToggle}
+          handleAccessibilityChange={handleAccessibilityChange}
+        />
+      </section>
 
-      <LanguagesSection register={register} errors={errors} />
+      <section className="rounded-2xl border border-[#E4E0EF] bg-white p-4 shadow-sm sm:p-6">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#F0ECFE] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#4A4E69]">
+          <span>02</span>
+          <span>Langues et communication</span>
+        </div>
+        <LanguagesSection register={register} errors={errors} />
+      </section>
 
-      <PathologiesSection register={register} />
+      <section className="rounded-2xl border border-[#E4E0EF] bg-white p-4 shadow-sm sm:p-6">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#F0ECFE] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#4A4E69]">
+          <span>03</span>
+          <span>Motif de consultation</span>
+        </div>
+        <PathologiesSection register={register} />
+      </section>
 
-      <TagsSection watch={watch} setValue={setValue} errors={errors} />
+      <section className="rounded-2xl border border-[#E4E0EF] bg-white p-4 shadow-sm sm:p-6">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#F0ECFE] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#4A4E69]">
+          <span>04</span>
+          <span>Votre ressenti</span>
+        </div>
+        <TagsSection watch={watch} setValue={setValue} errors={errors} />
+      </section>
 
-      {/* 4. Commentaire libre (resté dans le parent car très court) */}
-      <div>
-        <label className="block text-sm font-bold text-[#4A4E69] uppercase tracking-wide mb-2">
-          Votre avis détaillé
+      <section className="rounded-2xl border border-[#E4E0EF] bg-white p-4 shadow-sm sm:p-6">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#F0ECFE] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#4A4E69]">
+          <span>05</span>
+          <span>Votre commentaire</span>
+        </div>
+        <label
+          htmlFor="review-comment"
+          className="mb-2 block text-sm font-bold text-[#4A4E69]"
+        >
+          Racontez votre expérience
         </label>
         <textarea
-          rows={4}
-          placeholder="Racontez votre expérience clinique, l'écoute du praticien..."
+          id="review-comment"
+          rows={5}
+          placeholder="L'écoute, le suivi, le cadre des consultations..."
           {...register("comment")}
-          className="w-full rounded-xl border-[#D1D1E9] bg-white shadow-sm focus:border-[#4A4E69] focus:ring-[#4A4E69] text-sm p-4 text-[#4A4E69]"
+          className="w-full resize-y rounded-xl border border-[#D1D1E9] bg-[#FCFBFE] p-3 text-base leading-6 text-[#4A4E69] shadow-sm outline-none transition placeholder:text-[#9A96AE] focus:border-[#4A4E69] focus:ring-2 focus:ring-[#4A4E69]/20 sm:p-4"
         />
         {errors.comment && (
-          <p className="text-sm font-medium text-red-500 mt-1">
+          <p role="alert" className="mt-2 text-sm font-medium text-red-600">
             {errors.comment.message}
           </p>
         )}
-      </div>
+      </section>
 
       {submitError && (
-        <div className="p-4 bg-red-50 text-red-700 text-sm font-medium rounded-xl border border-red-200">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700"
+        >
           {submitError}
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full bg-[#4A4E69] hover:bg-[#3b3e54] disabled:bg-[#B1B4C9] text-white font-bold uppercase tracking-widest py-4 px-6 rounded-xl transition-colors shadow-md"
-      >
-        {isSubmitting ? "Envoi en cours..." : "Publier mon avis"}
-      </button>
+      <div className="pt-1 sm:pt-2">
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="min-h-14 w-full rounded-xl bg-[#4A4E69] px-5 py-4 text-base font-bold uppercase tracking-wide text-white shadow-md transition hover:bg-[#3b3e54] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#887E9F]/40 disabled:cursor-not-allowed disabled:bg-[#B1B4C9] sm:tracking-widest"
+        >
+          {isSubmitting ? "Envoi en cours..." : "Publier mon avis"}
+        </button>
+        <p className="mt-3 text-center text-xs leading-5 text-[#77728E] sm:text-sm">
+          Votre avis sera examiné avant d&apos;être publié.
+        </p>
+      </div>
     </form>
   );
 }
