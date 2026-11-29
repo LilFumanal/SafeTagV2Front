@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOrigin } from "../origin";
+import { getJwtMaxAge, readJwtClaims } from "../jwt";
 
 const API_BASE_URL = process.env.API_GATEWAY_URL || "https://api.safetagpsy.fr";
 
-function getExpFromJwt(token: string): number | null {
-  try {
-    const payload = token.split(".")[1];
-    const decoded = JSON.parse(Buffer.from(payload, "base64").toString());
-    return decoded.exp ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Origine non autorisée" }, { status: 403 });
+  }
+
   const body = await request.json();
 
   const res = await fetch(`${API_BASE_URL}/api/v1/users/register`, {
@@ -20,8 +16,6 @@ export async function POST(request: NextRequest) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  console.log("URL appelée:", `${API_BASE_URL}/api/v1/users/register`);
-
   const data = await res.json();
 
   if (!res.ok) {
@@ -32,8 +26,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(data, { status: res.status });
   }
 
-  const exp = getExpFromJwt(data.token);
-  const maxAge = exp ? exp - Math.floor(Date.now() / 1000) : 3600;
+  const claims = readJwtClaims(data.token);
+  const maxAge = claims ? getJwtMaxAge(claims.exp) : null;
+  if (maxAge === null) {
+    return NextResponse.json(
+      { error: "Réponse d'authentification invalide" },
+      { status: 502 }
+    );
+  }
 
   const response = NextResponse.json({ success: true });
 
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: maxAge > 0 ? maxAge : 3600,
+    maxAge,
   });
 
   return response;
