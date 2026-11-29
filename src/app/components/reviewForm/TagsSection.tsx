@@ -55,16 +55,16 @@ export default function TagsSection({
   };
 
   return (
-    <div className="mt-8">
-      <div className="flex flex-col lg:flex-row gap-10">
+    <div className="mt-8 min-w-0">
+      <div className="flex min-w-0 flex-col gap-6 xl:flex-row xl:gap-8">
         {/* Colonne de gauche : Sélection des tags */}
-        <div className="flex-1">
-          <h2 className="text-xl font-medium text-[#2d2a4a] mb-6 opacity-90">
+        <div className="min-w-0 xl:flex-1">
+          <h2 className="mb-4 text-base font-semibold leading-6 text-[#2d2a4a] sm:mb-6 sm:text-xl">
             Au regard des sujets de discrimination auxquels vous êtes
             régulièrement confronté•e ...
           </h2>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             {AVAILABLE_TAGS.map((tag) => {
               const isSelected = currentTags.some((t) => t.name === tag);
               return (
@@ -72,7 +72,7 @@ export default function TagsSection({
                   key={tag}
                   type="button"
                   onClick={() => handleToggleTag(tag)}
-                  className={`px-4 py-2 rounded-full text-[#2d2a4a] font-medium transition-all ${
+                  className={`min-h-10 rounded-full px-3 py-2 text-sm font-medium text-[#2d2a4a] transition-all sm:px-4 ${
                     isSelected
                       ? "bg-gradient-to-r from-[#ffd1df] to-[#c7c7df] shadow-sm border border-[#2d2a4a]/10"
                       : "bg-[#d5d5e5] hover:bg-[#cbcbdc]"
@@ -85,7 +85,7 @@ export default function TagsSection({
           </div>
 
           {errors.tags && (
-            <p className="text-sm font-medium text-red-500 mt-4">
+            <p role="alert" className="mt-3 text-sm font-medium text-red-500">
               {errors.tags.message}
             </p>
           )}
@@ -93,55 +93,55 @@ export default function TagsSection({
 
         {/* Colonne de droite : Évaluation (visible uniquement si au moins 1 tag sélectionné) */}
         {currentTags.length > 0 && (
-          <div className="flex-1">
-            <h2 className="text-xl font-medium text-[#2d2a4a] mb-6 opacity-90">
+          <div className="min-w-0 xl:flex-1">
+            <h2 className="mb-4 text-base font-semibold leading-6 text-[#2d2a4a] sm:mb-6 sm:text-xl">
               ... vous êtes-vous sentis Safe ?
             </h2>
 
-            <div className="bg-[#d5d5e5] rounded-xl overflow-hidden border border-[#2d2a4a]/20">
+            <div className="min-w-0 overflow-hidden rounded-xl border border-[#2d2a4a]/20 bg-[#d5d5e5]">
               {currentTags.map((tag, index) => {
                 const isLast = index === currentTags.length - 1;
                 return (
                   <div
                     key={tag.name}
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 ${
+                    className={`grid min-w-0 grid-cols-1 gap-3 p-3 sm:p-4 xl:grid-cols-[minmax(7rem,0.8fr)_minmax(0,1.2fr)] xl:items-center ${
                       !isLast ? "border-b border-[#2d2a4a]/20" : ""
                     }`}
                   >
-                    <span className="font-semibold text-[#2d2a4a] mb-3 sm:mb-0 w-1/3">
+                    <span className="min-w-0 break-words font-semibold text-[#2d2a4a] xl:min-w-[7rem]">
                       {tag.name}
                     </span>
 
-                    <div className="flex justify-between sm:justify-end gap-4 sm:gap-6 flex-1">
-                      <label className="inline-flex items-center space-x-2 cursor-pointer">
+                    <div className="grid min-w-0 grid-cols-3 gap-1">
+                      <label className="flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-1 text-center text-[11px] leading-3 text-[#2d2a4a] xl:text-xs">
                         <input
                           type="radio"
                           name={`safe-${tag.name}`}
                           checked={tag.value === 1}
                           onChange={() => handleValueChange(tag.name, 1)}
-                          className="w-4 h-4 text-[#2d2a4a] border-[#2d2a4a] focus:ring-[#2d2a4a]"
+                          className="h-4 w-4 shrink-0 accent-[#4A4E69]"
                         />
-                        <span className="text-sm text-[#2d2a4a]">Oui</span>
+                        <span className="min-w-0 break-words">Oui</span>
                       </label>
-                      <label className="inline-flex items-center space-x-2 cursor-pointer">
+                      <label className="flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-1 text-center text-[11px] leading-3 text-[#2d2a4a] xl:text-xs">
                         <input
                           type="radio"
                           name={`safe-${tag.name}`}
                           checked={tag.value === -1}
                           onChange={() => handleValueChange(tag.name, -1)}
-                          className="w-4 h-4 text-[#2d2a4a] border-[#2d2a4a] focus:ring-[#2d2a4a]"
+                          className="h-4 w-4 shrink-0 accent-[#4A4E69]"
                         />
-                        <span className="text-sm text-[#2d2a4a]">Non</span>
+                        <span className="min-w-0 break-words">Non</span>
                       </label>
-                      <label className="inline-flex items-center space-x-2 cursor-pointer">
+                      <label className="flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-1 text-center text-[11px] leading-3 text-[#2d2a4a] xl:text-xs">
                         <input
                           type="radio"
                           name={`safe-${tag.name}`}
                           checked={tag.value === 0}
                           onChange={() => handleValueChange(tag.name, 0)}
-                          className="w-4 h-4 text-[#2d2a4a] border-[#2d2a4a] focus:ring-[#2d2a4a]"
+                          className="h-4 w-4 shrink-0 accent-[#4A4E69]"
                         />
-                        <span className="text-sm text-[#2d2a4a]">
+                        <span className="min-w-0 break-words">
                           Je ne sais pas
                         </span>
                       </label>

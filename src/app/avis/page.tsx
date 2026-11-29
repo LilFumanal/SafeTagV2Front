@@ -65,28 +65,31 @@ export default function LeaveReviewPage() {
     })) || [];
 
   return (
-    <div className="flex min-h-screen bg-gray-50 m-0 p-0">
-      {/* Carte praticien minimaliste collée à gauche */}
-      <aside className="w-64 md:w-72 bg-white shadow-lg h-screen sticky top-0 m-0 flex flex-col z-10">
-        <div className="bg-[#4A4E69] text-white p-6 rounded-br-lg">
-          <h2 className="text-xl font-bold uppercase tracking-tight">
-            {practitioner.name}
-          </h2>
-          <p className="text-sm mt-1 opacity-90 font-medium">
-            {practitioner.professions?.[1] || "Praticien"}
-          </p>
+    <div className="min-h-screen bg-gray-50">
+      <aside className="border-b border-[#E6E2EF] bg-white">
+        <div className="mx-auto w-full max-w-3xl px-4 py-3 sm:px-6 sm:py-4">
+          <div className="rounded-xl bg-[#4A4E69] px-4 py-3 text-white sm:px-5">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-white/75">
+              Votre avis concerne
+            </p>
+            <h2 className="break-words text-lg font-bold uppercase tracking-tight sm:text-xl">
+              {practitioner.name}
+            </h2>
+            <p className="mt-1 text-sm font-medium text-white/90">
+              {practitioner.professions?.[1] || "Praticien"}
+            </p>
+          </div>
         </div>
       </aside>
 
-      {/* Zone principale contenant le formulaire */}
-      <main className="flex-1 p-6 md:p-12 flex flex-col justify-center">
-        <div className="max-w-3xl mx-auto w-full bg-brand-pale-violet rounded-3xl shadow-sm p-6 md:p-10 border border-gray-100">
-          <h1 className="text-3xl font-black text-[#4A4E69] mb-2 text-center uppercase tracking-tight">
+      <main className="mx-auto w-full max-w-4xl min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:py-10">
+        <div className="mx-auto w-full max-w-3xl rounded-3xl border border-[#E4E0EF] bg-brand-pale-violet p-4 shadow-sm sm:p-6 md:p-10">
+          <h1 className="mb-2 text-center text-2xl font-black uppercase tracking-tight text-[#4A4E69] sm:text-3xl">
             Donnez votre avis :
           </h1>
-          <p className="text-[#5E627D] text-center font-medium mb-8">
+          <p className="mb-6 text-center text-sm font-medium leading-6 text-[#5E627D] sm:mb-8 sm:text-base">
             Aidez la communauté en partageant votre expérience de manière
-            constructive.????????????
+            constructive et bienveillante.
           </p>
 
           <ReviewForm
