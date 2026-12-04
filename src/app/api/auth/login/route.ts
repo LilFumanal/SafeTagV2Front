@@ -1,28 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isSameOrigin } from "../origin";
+import { getJwtMaxAge, readJwtClaims } from "../jwt";
 
 const API_BASE_URL = process.env.API_GATEWAY_URL || "https://api.safetagpsy.fr";
 
-function getExpFromJwt(token: string): number | null {
-  try {
-    const payload = token.split(".")[1];
-    const decoded = JSON.parse(Buffer.from(payload, "base64").toString());
-    return decoded.exp ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Origine non autorisée" }, { status: 403 });
+  }
+
   const body = await request.json();
 
-const res = await fetch(
-  `${API_BASE_URL}/api/v1/auth/login?email=${encodeURIComponent(body.email)}&password=${encodeURIComponent(body.password)}`,
-  {
+  const res = await fetch(`${API_BASE_URL}/api/v1/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-  }
-  );
-  console.log("Response status:", res.status);
+    body: JSON.stringify({ email: body.email, password: body.password }),
+  });
+
   if (!res.ok) {
     return NextResponse.json(
       { error: "Identifiants invalides" },
@@ -30,18 +24,24 @@ const res = await fetch(
     );
   }
 
-  const data = await res.json();
-  const exp = getExpFromJwt(data.token);
-  const maxAge = exp ? exp - Math.floor(Date.now() / 1000) : 3600;
+  const token = (await res.text()).trim();
+  const claims = readJwtClaims(token);
+  const maxAge = claims ? getJwtMaxAge(claims.exp) : null;
+  if (maxAge === null) {
+    return NextResponse.json(
+      { error: "Réponse d'authentification invalide" },
+      { status: 502 }
+    );
+  }
 
   const response = NextResponse.json({ success: true });
 
-  response.cookies.set("token", data.token, {
+  response.cookies.set("token", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: maxAge > 0 ? maxAge : 3600,
+    maxAge,
   });
 
   return response;
